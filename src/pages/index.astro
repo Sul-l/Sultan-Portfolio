@@ -5,6 +5,8 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { getProjects } from '../lib/projects';
 import { SECTIONS } from '../lib/sections';
 import { SITE } from '../site';
+import { ARTWORKS } from '../content/illustrations';
+import illustrationCover from '../content/illustrations/monostatos-bust.jpg';
 import '../styles/sections.css';
 
 // Projects come sorted print first, then social, then illustration (see src/lib/sections.ts)
@@ -80,6 +82,25 @@ const caption = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
           </li>
         ))
       }
+      <li data-section="illustration" data-project="illustration-page">
+        <a class="card" href="/illustration">
+          <div class="card__well">
+            <Image
+              src={illustrationCover}
+              alt="Close portrait of an old wizard in a black pointed hood with a long grey beard."
+              widths={[400, 640, 900, 1200]}
+              sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, min(33vw, 420px)"
+              class="card__image blend"
+              style={`object-position: center top; --reveal-delay: ${(rest.length % 3) * 140}ms`}
+              data-reveal
+            />
+          </div>
+          <div class="card__meta">
+            <span class="card__title">All illustration</span>
+            <span class="card__category">{ARTWORKS.length} pieces</span>
+          </div>
+        </a>
+      </li>
     </ul>
   </section>
 </Base>

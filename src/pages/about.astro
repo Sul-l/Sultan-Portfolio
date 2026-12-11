@@ -4,7 +4,9 @@ import { SITE } from '../site';
 
 // Draft copy: rewrite it in your own voice.
 const services = ['Brand identity and positioning', 'Print and editorial', 'Illustration', 'Web design and build'];
-const experience = [{ role: 'Graphic Design Officer', place: 'Salfa Perfumes' }];
+// The Experience section hides itself while this list is empty.
+// Add entries like: { role: 'Job title', place: 'Company' }
+const experience: { role: string; place: string }[] = [];
 const education = [{ role: 'Information Systems', place: 'King Abdulaziz University, Jeddah' }];
 const tools = 'Adobe Creative Suite, Affinity, Clip Studio Paint, HTML, CSS and JavaScript';
 ---
@@ -31,19 +33,21 @@ const tools = 'Adobe Creative Suite, Affinity, Clip Studio Paint, HTML, CSS and 
         <h2>What I do</h2>
         <ul>{services.map((s) => <li>{s}</li>)}</ul>
       </section>
-      <section class="list-block">
-        <h2>Experience</h2>
-        <ul>
-          {
-            experience.map((e) => (
-              <li>
-                {e.role}
-                <span>{e.place}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
+      {
+        experience.length > 0 && (
+          <section class="list-block">
+            <h2>Experience</h2>
+            <ul>
+              {experience.map((e) => (
+                <li>
+                  {e.role}
+                  <span>{e.place}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
       <section class="list-block">
         <h2>Education</h2>
         <ul>

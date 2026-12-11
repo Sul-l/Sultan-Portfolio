@@ -1,0 +1,96 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { ARTWORKS } from '../content/illustrations';
+import '../styles/project.css';
+import '../styles/illustration.css';
+
+// The pieces and their order live in src/content/illustrations/index.ts
+let column = 0;
+const pieces = await Promise.all(
+  ARTWORKS.map(async (art) => {
+    const half = art.span === 'half';
+    // Side-by-side pieces reveal one after the other
+    const delay = half ? (column++ % 2) * 120 : 0;
+    if (!half) column = 0;
+    const tall = art.src.height > art.src.width * 1.05;
+    const large = await getImage({ src: art.src, width: Math.min(art.src.width, 2400) });
+    const widths = half ? [500, 800, 1300] : tall ? [600, 900, 1300, 1800] : [800, 1280, 1800, 2400];
+    const sizes = half
+      ? '(max-width: 600px) 100vw, 640px'
+      : tall
+        ? '(max-width: 860px) 100vw, 900px'
+        : '(max-width: 1440px) 100vw, 1280px';
+    const meta = [art.medium, art.year].filter(Boolean).join(', ');
+    return { ...art, half, delay, large, widths, sizes, meta };
+  }),
+);
+---
+
+<Base title="Illustration" description="Paintings, portraits and sketches by Sultan Alghamdi, made in Clip Studio Paint and Photoshop.">
+  <article class="wrap study study--illustration">
+    <a class="back quiet-link" href="/#work">All work</a>
+
+    <header class="study__head gallery-head">
+      <p class="kicker">Illustration</p>
+      <h1 class="study__title">Painted and drawn</h1>
+      <p class="lede">Portraits, landscapes and sketches, made digitally with traditional brushes and left a little loose.</p>
+    </header>
+
+    <div class="plates" style="--columns: 2">
+      {
+        pieces.map((p, i) => (
+          <figure class:list={['plate', 'artwork', { 'plate--full': !p.half }]}>
+            <a
+              class="plate__link"
+              href={p.large.src}
+              aria-haspopup="dialog"
+              data-lightbox
+              data-astro-reload
+              data-caption={p.meta ? `${p.title}, ${p.meta}` : p.title}
+              data-width={p.large.attributes.width}
+              data-height={p.large.attributes.height}
+            >
+              <Image
+                src={p.src}
+                alt={p.alt}
+                widths={p.widths}
+                sizes={p.sizes}
+                loading={i < 2 ? 'eager' : 'lazy'}
+                class:list={['plate__image', { blend: p.blend !== false }]}
+                style={`--reveal-delay: ${p.delay}ms`}
+                data-reveal
+              />
+            </a>
+            <figcaption class="artwork__caption">
+              <span class="artwork__title">{p.title}</span>
+              {p.meta && <span class="artwork__meta">{p.meta}</span>}
+              {p.note && <span class="artwork__note">{p.note}</span>}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </article>
+
+  <dialog class="lightbox" aria-label="Image viewer" data-lightbox-dialog>
+    <div class="lightbox__bar">
+      <p class="lightbox__count" aria-live="polite" data-lightbox-count></p>
+      <button class="lightbox__close" type="button" autofocus data-lightbox-close>Close</button>
+    </div>
+    <div class="lightbox__stage" data-lightbox-stage>
+      <img class="lightbox__image" alt="" data-lightbox-image />
+    </div>
+    <p class="lightbox__caption" data-lightbox-caption></p>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous image" data-lightbox-prev>
+      <span aria-hidden="true">&larr;</span>
+    </button>
+    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next image" data-lightbox-next>
+      <span aria-hidden="true">&rarr;</span>
+    </button>
+  </dialog>
+</Base>
+
+<script>
+  import '../scripts/lightbox';
+</script>

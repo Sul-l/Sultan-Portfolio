@@ -10,6 +10,12 @@ year: 2026
 role: Design, writing and photography
 order: 3
 gallery:
+  - src: ./showcase-1.png
+    alt: Overview of the Xenel application booklet, showing the cover, the printed copy on a desk, and spreads on Xenel's history, group companies and why I applied.
+    span: full
+  - src: ./showcase-2.png
+    alt: Behind the design board, with the Behind This Design page between a photo of Xenel Tower's marble facade and the night collage of the tower in a white cloud shape.
+    span: full
   - src: ./page-04.jpg
     alt: Page 02, A Legacy in Motion, a timeline of Xenel from 1973 to today beside a photo of Xenel Tower.
   - src: ./page-05.jpg

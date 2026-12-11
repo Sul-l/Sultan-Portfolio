@@ -4,6 +4,7 @@ import { SITE } from '../site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const onWork = path === '/' || path.startsWith('/work');
 const onAbout = path === '/about';
+const onIllustration = path === '/illustration';
 ---
 
 <header class="site-header">
@@ -11,6 +12,7 @@ const onAbout = path === '/about';
     <a class="wordmark" href="/">{SITE.name}</a>
     <nav class="site-nav" aria-label="Main">
       <a href="/#work" aria-current={onWork ? 'page' : undefined}>Work</a>
+      <a href="/illustration" aria-current={onIllustration ? 'page' : undefined}>Illustration</a>
       <a href="/about" aria-current={onAbout ? 'page' : undefined}>About</a>
       <a href="#contact">Contact</a>
     </nav>

@@ -13,6 +13,8 @@ role: Design
 order: 9
 draft: true
 gallery:
+  - src: ./desk-prints.jpg
+    alt: The printed Liz posters and the Hongdian Black Forest concept ad laid out on a desk beside an open booklet.
   - src: ./liz-2.jpg
     alt: Poster of Liz with large IVE LIZ lettering over a red curtain.
   - src: ./hongdian-black-forest.jpg
