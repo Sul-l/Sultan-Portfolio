@@ -1,0 +1,15 @@
+// Cloudflare deploy settings for sulsart.com.
+// The site is fully static: Cloudflare runs `npm run build` and serves the dist folder.
+// Having this file here stops Cloudflare from trying to set the project up on its own.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sultan-portfolio",
+  "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
