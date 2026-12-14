@@ -13,6 +13,11 @@
   --serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, Georgia, serif;
   --sans: 'Instrument Sans Variable', 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
 
+  /* Paper grain on the page background (public/grain.png, tinted with --ink).
+     0 turns it off. 0.03 barely there, 0.04 default, 0.07 clearly visible. */
+  --grain-opacity: 0.04;
+  --grain-size: 128px;
+
   --gutter: clamp(1.25rem, 5.5vw, 5rem);
   --max: 90rem;
   --ease-brush: cubic-bezier(0.6, 0.05, 0.25, 1);
@@ -38,6 +43,37 @@ body {
   font-size: 1.0625rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Paper grain: one fixed layer behind all content, so it never scrolls in bands,
+   never sits on top of images, and costs no layout. The PNG is only a mask;
+   the colour comes from --ink. Browsers without masks keep the plain paper. */
+@supports (mask-image: url('x')) or (-webkit-mask-image: url('x')) {
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--ink);
+    opacity: var(--grain-opacity);
+    -webkit-mask: url('/grain.png') 0 0 / var(--grain-size) repeat;
+    mask: url('/grain.png') 0 0 / var(--grain-size) repeat;
+  }
+}
+
+@media print {
+  body::before {
+    display: none;
+  }
+}
+
+/* Blended artwork multiplies with whatever is behind it, so give it plain paper
+   to sit on. Otherwise the grain would show through the white of the painting. */
+.plate__link,
+.hero__figure a:has(> .blend) {
+  display: block;
+  background: var(--paper);
 }
 
 img {
@@ -190,6 +226,36 @@ a {
   line-height: 0.9;
   letter-spacing: -0.01em;
   margin: 1.5rem 0 2rem;
+}
+
+.hero__last {
+  color: var(--accent);
+}
+
+/* Ink titles (src/scripts/title-ink.ts): words stay whole, letters can move */
+.ink-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* A resting transform, so moving a letter only changes its value. Switching between
+   no transform and a transform would make the browser redo layout. */
+.ink-letter {
+  display: inline-block;
+  transform: translate(0, 0);
+}
+
+/* Read by screen readers, invisible on screen */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .hero__actions {
@@ -774,14 +840,118 @@ a {
 }
 
 /* ---------- Page transitions ----------
-   The ClientRouter (src/layouts/Base.astro) crossfades the page, and a project's
-   image morphs between its card on the home grid and the cover on its own page.
+   The ClientRouter (src/layouts/Base.astro) turns the page like a printed booklet:
+   going forward, the old page folds away to the left over the new one while a soft
+   shadow sweeps across it. Going back, the new page folds back in over the old.
+   src/scripts/page-turn.ts picks the direction and which image morphs.
+   A project's image still morphs between its card and its cover on top of the turn.
    The same timing moves the cards when the filters change (src/scripts/filters.ts).
    These rules override Astro's defaults, which sit in @layer astro. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 300ms;
-  animation-timing-function: ease-out;
+:root {
+  --turn-duration: 500ms;
+  --turn-ease: cubic-bezier(0.5, 0, 0.3, 1);
+  /* Darkness of the shadow at its strongest. 0% turns it off. */
+  --turn-shadow: 40%;
+}
+
+/* Lets the shadow strength animate inside the mask gradient */
+@property --turn-shade {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* The turning page: hinged on its left edge, it lifts toward the reader and folds
+   flat to the left, darkening slightly as it turns away from the light. */
+@keyframes page-turn {
+  from {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+  }
+  to {
+    transform: rotateY(-90deg);
+    filter: brightness(0.82);
+  }
+}
+
+/* The page underneath: a shadow band runs just ahead of the turning edge, from
+   right to left, strongest mid-turn. The mask is three pages wide; where it thins,
+   the ink behind the page shows through as shadow. */
+@keyframes page-shadow {
+  0% {
+    --turn-shade: 0%;
+    mask-position: 0% 0;
+  }
+  40% {
+    --turn-shade: var(--turn-shadow);
+  }
+  100% {
+    --turn-shade: 0%;
+    mask-position: 50% 0;
+  }
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-image-pair(root) {
+    perspective: 300vw;
+    background: var(--ink);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation-duration: var(--turn-duration);
+    animation-timing-function: var(--turn-ease);
+    animation-fill-mode: both;
+  }
+
+  /* Forward: the old page turns away, the new one waits underneath */
+  html[data-astro-transition='forward']::view-transition-old(root),
+  html[data-astro-transition='back']::view-transition-new(root) {
+    z-index: 2;
+    transform-origin: left center;
+    animation-name: page-turn;
+  }
+
+  html[data-astro-transition='forward']::view-transition-new(root),
+  html[data-astro-transition='back']::view-transition-old(root) {
+    z-index: 1;
+    animation-name: page-shadow;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      var(--ink) 33.3%,
+      color-mix(in srgb, var(--ink) calc(100% - var(--turn-shade)), transparent) 33.4%,
+      var(--ink) 45%
+    );
+    mask-image: linear-gradient(
+      to right,
+      var(--ink) 33.3%,
+      color-mix(in srgb, var(--ink) calc(100% - var(--turn-shade)), transparent) 33.4%,
+      var(--ink) 45%
+    );
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  /* Back: the same turn played in reverse, so the page folds back in from the left */
+  html[data-astro-transition='back']::view-transition-old(root),
+  html[data-astro-transition='back']::view-transition-new(root) {
+    animation-direction: reverse;
+  }
 }
 
 .card__image,
@@ -894,10 +1064,20 @@ a {
     animation: none !important;
   }
 
-  /* No morphs or crossfades: pages and filters swap instantly */
+  /* No turning, morphing or sliding. Astro switches every view transition off here
+     with !important; the (root) rules below are more specific, so the page still
+     gets a quick, plain crossfade while images and cards jump straight into place. */
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+
+  ::view-transition-old(root) {
+    animation: page-fade-out 150ms ease-out both !important;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-fade-in 150ms ease-out both !important;
   }
 }

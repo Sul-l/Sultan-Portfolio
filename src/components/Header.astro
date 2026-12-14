@@ -18,3 +18,11 @@ const onIllustration = path === '/illustration';
     </nav>
   </div>
 </header>
+
+<script>
+  // Page-turn direction and image morphs. Header is on every page, so this one
+  // script file loads once and the ClientRouter never runs it twice.
+  import '../scripts/page-turn';
+  // Title letters that react to the cursor (only elements marked data-ink)
+  import '../scripts/title-ink';
+</script>

@@ -1,0 +1,26 @@
+---
+// The full-screen image viewer used by project pages and the Illustration page.
+// Kept in one component so every page loads the same script file: the ClientRouter
+// then runs it only once, and its document listeners are never bound twice.
+---
+
+<dialog class="lightbox" aria-label="Image viewer" data-lightbox-dialog>
+  <div class="lightbox__bar">
+    <p class="lightbox__count" aria-live="polite" data-lightbox-count></p>
+    <button class="lightbox__close" type="button" autofocus data-lightbox-close>Close</button>
+  </div>
+  <div class="lightbox__stage" data-lightbox-stage>
+    <img class="lightbox__image" alt="" data-lightbox-image />
+  </div>
+  <p class="lightbox__caption" data-lightbox-caption></p>
+  <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous image" data-lightbox-prev>
+    <span aria-hidden="true">&larr;</span>
+  </button>
+  <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next image" data-lightbox-next>
+    <span aria-hidden="true">&rarr;</span>
+  </button>
+</dialog>
+
+<script>
+  import '../scripts/lightbox';
+</script>

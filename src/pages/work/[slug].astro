@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import { getProjects } from '../../lib/projects';
 import { SECTIONS } from '../../lib/sections';
 import '../../styles/project.css';
@@ -123,24 +124,5 @@ const plates = await Promise.all(
     }
   </article>
 
-  <dialog class="lightbox" aria-label="Image viewer" data-lightbox-dialog>
-    <div class="lightbox__bar">
-      <p class="lightbox__count" aria-live="polite" data-lightbox-count></p>
-      <button class="lightbox__close" type="button" autofocus data-lightbox-close>Close</button>
-    </div>
-    <div class="lightbox__stage" data-lightbox-stage>
-      <img class="lightbox__image" alt="" data-lightbox-image />
-    </div>
-    <p class="lightbox__caption" data-lightbox-caption></p>
-    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous image" data-lightbox-prev>
-      <span aria-hidden="true">&larr;</span>
-    </button>
-    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next image" data-lightbox-next>
-      <span aria-hidden="true">&rarr;</span>
-    </button>
-  </dialog>
+  <Lightbox />
 </Base>
-
-<script>
-  import '../../scripts/lightbox';
-</script>
