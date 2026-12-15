@@ -1,7 +1,4 @@
 ---
-# Hidden on the live site (draft: true), visible while you work locally.
-# The photos belong to IVE's agency, and the Hongdian poster reads like a real
-# endorsement, so think twice before publishing this on a commercial portfolio.
 title: Liz poster series
 section: print
 category: Poster
